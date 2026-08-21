@@ -1,90 +1,90 @@
-# RAG Project — FastAPI + React + Supabase (pgvector) + HuggingFace / Claude
+# 🇮🇳 India Economic Survey Intelligence Platform
 
-A full-stack Retrieval-Augmented Generation app powered by **Supabase** (PostgreSQL + `pgvector` + Storage) for cloud vector search and storage, with swappable answer generation:
-
-- **Vector Store & Database**: Supabase (PostgreSQL + `pgvector` extension + HNSW indexing + Storage)
-- **Embeddings**: `sentence-transformers/all-MiniLM-L6-v2` (free, runs locally via HuggingFace `sentence-transformers` — produces 384-dimensional vector embeddings)
-- **Generation**: two swappable backends, chosen via `GENERATION_BACKEND`:
-  - `local` (default) — `google/flan-t5-base`, free, runs offline on this machine
-  - `claude` — Anthropic's Claude API, much stronger answers/reasoning, but needs an API key
-- **Backend**: FastAPI (Python SDK `supabase-py`)
-- **Frontend**: React (Vite) + Supabase JS Client (`@supabase/supabase-js`)
+A full-stack economic intelligence & analytical RAG platform for Indian Economic Surveys, powered by **FastAPI**, **React + Recharts**, **Supabase (pgvector + Auth + Storage)**, **BAAI/bge-m3** local embeddings, and an autonomous **Claude Tool-Calling Agent**.
 
 ---
 
-## Architecture
+## 🌟 Key Architecture & Features
 
 ```
-Upload doc -> extract text -> chunk -> embed (MiniLM) -> store in Supabase (pgvector + Storage)
-Ask question -> embed question -> match_chunks RPC (cosine distance in Supabase)
-             -> top-k chunks -> prompt -> flan-t5 / Claude -> answer + sources
+Admin Upload (PDF + Year) ──► Supabase Storage ──► Page-Aware Structure Chunking
+                                                            │
+                                                     BAAI/bge-m3 (1024-dim)
+                                                            ▼
+                                              Supabase PostgreSQL (HNSW pgvector)
+                                                            │
+User Research Query ──► Claude Tool-Calling Agent ◄─────────┘
+   (Multi-Turn / Studio)         │
+                                 ├── search_surveys
+                                 ├── compare_years
+                                 ├── get_indicator
+                                 ├── calculate (Math)
+                                 └── verify_sources
+                                         │
+                                         ▼
+                     Answer + Verified Page Citations + Recharts Visualizations
 ```
 
----
-
-## 1. Supabase Setup (One-time)
-
-1. Create a free project at [supabase.com](https://supabase.com).
-2. Go to the **SQL Editor** in your Supabase dashboard, paste the contents of [`supabase/migrations/001_init.sql`](supabase/migrations/001_init.sql), and click **Run**.
-   - Enables `vector` extension
-   - Creates `documents` and `chunks` tables
-   - Creates an **HNSW** index on vector embeddings for fast retrieval
-   - Creates the `match_chunks` RPC function
-3. *(Optional)* Go to **Storage** in Supabase and create a new bucket named **`documents`** to enable file archiving.
-4. Get your credentials from **Project Settings → API**:
-   - **Project URL** (`SUPABASE_URL`)
-   - **`service_role` key** (`SUPABASE_SERVICE_KEY` — for backend)
-   - **`anon` public key** (`VITE_SUPABASE_ANON_KEY` — for frontend)
+- **Domain & Ingestion**: Page-by-page PDF extraction preserving exact page numbers, chapter titles, sections, and tables (`pdfplumber`).
+- **Embeddings**: Local `BAAI/bge-m3` (1024-dimensional dense vectors with asymmetric query instruction, 100% free/offline).
+- **Database & Retrieval**: Supabase PostgreSQL with HNSW cosine similarity index & `match_survey_chunks` RPC filtering by year/chapter.
+- **Agent Intelligence**: Token-budgeted Anthropic Claude Agent with autonomous tool calling, deterministic math evaluation, and Recharts JSON generation.
+- **RBAC & Security**: Supabase Auth integration with `admin` (upload/manage) vs `user` (research/chat) permissions.
+- **Frontend Dashboard**: React + Vite, dynamic Recharts (Line/Bar graphs), Research Studio, Saved Reports library, and exact page citations.
 
 ---
 
-## 2. Configuration (.env)
+## 🚀 Quick Start Guide
 
-### Backend (`backend/.env`):
-```bash
-SUPABASE_URL=https://xyzcompany.supabase.co
-SUPABASE_SERVICE_KEY=eyJhbGciOi...
+### 1. Database Setup (Supabase)
 
-EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
-GENERATION_BACKEND=local
-GENERATION_MODEL=google/flan-t5-base
+1. Open your [Supabase Dashboard](https://supabase.com/dashboard) → **SQL Editor**.
+2. Run [`supabase/migrations/002_economic_survey_schema.sql`](supabase/migrations/002_economic_survey_schema.sql).
+3. *(Optional)* To promote a registered user to **Admin**, run in the SQL Editor:
+   ```sql
+   UPDATE user_profiles SET role = 'admin' WHERE email = 'your-email@domain.com';
+   ```
 
-# If using GENERATION_BACKEND=claude
+---
+
+### 2. Environment Configuration
+
+#### Backend (`backend/.env`):
+```ini
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_SERVICE_KEY=your-supabase-service-role-key
+EMBEDDING_MODEL=BAAI/bge-m3
+GENERATION_BACKEND=claude
 ANTHROPIC_API_KEY=sk-ant-...
 CLAUDE_MODEL=claude-haiku-4-5-20251001
-
-TOP_K=4
-CHUNK_SIZE=800
-CHUNK_OVERLAP=120
+TOP_K=3
+CHUNK_SIZE=700
+CHUNK_OVERLAP=100
 ```
 
-### Frontend (`frontend/.env`):
-```bash
+#### Frontend (`frontend/.env`):
+```ini
 VITE_API_URL=http://localhost:8000
-VITE_SUPABASE_URL=https://xyzcompany.supabase.co
-VITE_SUPABASE_ANON_KEY=eyJhbGciOi...
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
 ```
 
 ---
 
-## 3. Running the Project
-
-### Option A: Local Development (Recommended)
+### 3. Run the Platform
 
 #### Backend:
 ```bash
 cd backend
-python -m venv venv
-# On Windows:
-venv\Scripts\activate
-# On macOS/Linux:
-source venv/bin/activate
+# Activate virtual environment
+venv\Scripts\activate   # Windows
+# source venv/bin/activate # macOS/Linux
 
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 - API Docs: http://localhost:8000/docs
-- Health check: http://localhost:8000/health
+- Health Check: http://localhost:8000/health
 
 #### Frontend:
 ```bash
@@ -92,20 +92,15 @@ cd frontend
 npm install
 npm run dev
 ```
-- Web App: http://localhost:5173
+- Web Application: http://localhost:5173
 
 ---
 
-### Option B: Docker Compose
+## 🧭 Platform Views
 
-```bash
-docker compose up --build
-```
-
----
-
-## How it works
-
-1. **Upload** — `POST /documents` accepts a `.txt`, `.md`, or `.pdf` file, extracts text, splits it into overlapping chunks (`app/chunking.py`), embeds each chunk with MiniLM (384 dimensions), and stores rows in Supabase's `chunks` table via `supabase-py`. The raw file is also archived to Supabase Storage.
-2. **Ask** — `POST /chat` embeds the question, calls Supabase's `match_chunks` RPC function using pgvector cosine distance `<=>`, retrieves the top-k chunks, builds a grounded prompt, and generates an answer via Flan-T5 or Claude. Source chunks and similarity scores are returned alongside the answer.
-3. **List/Delete** — `GET /documents`, `DELETE /documents/{id}` for managing documents and their associated chunks.
+| View | Access | Description |
+|---|---|---|
+| **💬 Research Chat** | All Users | Conversational intelligence, year filters, Recharts graphs, citations drawer, and 1-click report saving |
+| **🔬 Research Studio** | All Users | Deep multi-year synthesis across preset themes (GDP/Capex, Inflation/Fiscal, Sectoral GVA, External Trade) |
+| **📚 Saved Reports** | Registered Users | Personal research library with markdown export and report reader |
+| **🛡️ Admin Portal** | Admin Only | Year-tagged survey upload (`2024-25`, `2023-24`, etc.), background indexing monitor, and document manager |
