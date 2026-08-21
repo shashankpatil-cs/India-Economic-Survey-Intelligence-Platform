@@ -17,7 +17,7 @@ import {
   Plus,
 } from "lucide-react";
 
-const AVAILABLE_YEARS = ["2024-25", "2023-24", "2022-23", "2021-22", "2020-21", "2019-20"];
+const AVAILABLE_YEARS = ["2025-26", "2024-25", "2023-24", "2022-23", "2021-22", "2020-21", "2019-20"];
 
 const STARTER_PROMPTS = [
   "What was India's real GDP growth rate in 2023-24 and what drove it?",

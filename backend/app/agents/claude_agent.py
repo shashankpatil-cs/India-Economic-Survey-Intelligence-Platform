@@ -21,7 +21,7 @@ Rules:
 {"type": "bar"|"line", "title": "Chart Title", "xAxis": "year", "series": ["metric1"], "data": [{"year": "2022-23", "metric1": 7.2}]}
 ```"""
 
-MAX_AGENT_TURNS = 2  # Hard cap to preserve API token budget
+MAX_AGENT_TURNS = 5  # Allow sufficient turns for search, verification, and synthesis
 
 
 def _extract_chart_data(text: str) -> tuple[str, dict[str, Any] | None]:
@@ -86,13 +86,12 @@ def run_claude_agent(
 
         response = client.messages.create(
             model=settings.claude_model,
-            max_tokens=600,  # Token cap
+            max_tokens=1500,
             system=SYSTEM_PROMPT,
             tools=CLAUDE_TOOLS,
             messages=messages,
         )
 
-        # Append assistant response message to history
         assistant_content = response.content
         messages.append({"role": "assistant", "content": assistant_content})
 
@@ -104,7 +103,7 @@ def run_claude_agent(
                     tool_input = block.input
                     tool_use_id = block.id
 
-                    logger.info(f"Claude invoking tool: {tool_name}")
+                    logger.info(f"Claude invoking tool: {tool_name} with input: {tool_input}")
                     try:
                         result = execute_tool(tool_name, tool_input)
 
@@ -127,17 +126,21 @@ def run_claude_agent(
             # Send tool results back to Claude
             messages.append({"role": "user", "content": tool_results})
         else:
-            # Reached final answer
+            # Reached complete final answer
             final_text = "".join(
                 block.text for block in assistant_content if hasattr(block, "text") and block.type == "text"
             ).strip()
             break
 
-    # If loop ended on tool_use without text, do one final synthesis call
+    # If loop ended while still requesting tools, force a final synthesis turn
     if not final_text:
+        messages.append({
+            "role": "user",
+            "content": "Please synthesize your final grounded answer with official inline page citations based on all the retrieved evidence above."
+        })
         final_resp = client.messages.create(
             model=settings.claude_model,
-            max_tokens=600,
+            max_tokens=1500,
             system=SYSTEM_PROMPT,
             messages=messages,
         )

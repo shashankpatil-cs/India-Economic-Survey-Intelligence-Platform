@@ -7,10 +7,8 @@ services:
     environment:
       SUPABASE_URL: ${SUPABASE_URL:-}
       SUPABASE_SERVICE_KEY: ${SUPABASE_SERVICE_KEY:-}
-      EMBEDDING_MODEL: sentence-transformers/all-MiniLM-L6-v2
-      # Switch to "claude" and set ANTHROPIC_API_KEY for better-quality answers
-      GENERATION_BACKEND: local
-      GENERATION_MODEL: google/flan-t5-base
+      EMBEDDING_MODEL: BAAI/bge-m3
+      GENERATION_BACKEND: claude
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       CLAUDE_MODEL: claude-haiku-4-5-20251001
     ports:

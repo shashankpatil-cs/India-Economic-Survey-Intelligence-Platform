@@ -21,12 +21,14 @@ QUERY_INSTRUCTION = "Represent this sentence for searching relevant passages: "
 
 @lru_cache(maxsize=1)
 def _get_model():
-    """Lazy-loads and caches the BGE-M3 model (downloads once ~570MB)."""
+    """Lazy-loads and caches the BGE-M3 model on GPU if available, else CPU."""
+    import torch
     from sentence_transformers import SentenceTransformer
 
-    logger.info(f"Loading embedding model {MODEL_NAME} — first run downloads ~570MB...")
-    model = SentenceTransformer(MODEL_NAME)
-    logger.info("Embedding model loaded and cached.")
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    logger.info(f"Loading embedding model {MODEL_NAME} on device: {device.upper()}...")
+    model = SentenceTransformer(MODEL_NAME, device=device)
+    logger.info(f"Embedding model loaded successfully on {device.upper()}.")
     return model
 
 
@@ -34,12 +36,14 @@ def embed_texts(texts: list[str]) -> list[list[float]]:
     """Embed a batch of passage/document texts (no instruction prefix)."""
     if not texts:
         return []
+    import torch
+    batch_size = 32 if torch.cuda.is_available() else 16
     model = _get_model()
     vectors = model.encode(
         texts,
         normalize_embeddings=True,
         show_progress_bar=False,
-        batch_size=16,
+        batch_size=batch_size,
     )
     return vectors.tolist()
 

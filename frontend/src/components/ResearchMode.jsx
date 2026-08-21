@@ -179,7 +179,7 @@ export default function ResearchMode() {
         <div className="research-controls">
           <div className="years-select-bar">
             <span className="text-xs text-muted">Surveys in Scope:</span>
-            {["2021-22", "2022-23", "2023-24", "2024-25"].map((y) => (
+            {["2021-22", "2022-23", "2023-24", "2024-25", "2025-26"].map((y) => (
               <button
                 key={y}
                 type="button"

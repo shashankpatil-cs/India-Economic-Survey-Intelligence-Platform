@@ -1,5 +1,5 @@
 from functools import lru_cache
-from supabase import create_client, Client
+from supabase import create_client, Client, ClientOptions
 from app.config import settings
 
 
@@ -10,4 +10,5 @@ def get_supabase() -> Client:
             "SUPABASE_URL or SUPABASE_SERVICE_KEY is missing. "
             "Please configure your Supabase credentials in backend/.env"
         )
-    return create_client(settings.supabase_url, settings.supabase_service_key)
+    opts = ClientOptions(postgrest_client_timeout=60)
+    return create_client(settings.supabase_url, settings.supabase_service_key, options=opts)

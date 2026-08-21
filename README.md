@@ -76,7 +76,6 @@ rag-project/
 │   └── package.json
 ├── supabase/
 │   └── migrations/
-│       ├── 001_init.sql
 │       └── 002_economic_survey_schema.sql
 ├── .gitignore
 ├── docker-compose.yml
@@ -89,7 +88,7 @@ rag-project/
 
 ### 1. Supabase Database Migration
 1. Go to your [Supabase Dashboard](https://supabase.com/dashboard) → **SQL Editor**.
-2. Paste and run [`supabase/migrations/002_economic_survey_schema.sql`](supabase/migrations/002_economic_survey_schema.sql).
+2. Run [`supabase/migrations/002_economic_survey_schema.sql`](supabase/migrations/002_economic_survey_schema.sql). This is self-contained and sets up the pgvector extension, tables, HNSW indexes, auth triggers, and search RPCs.
 3. *(Optional)* To promote a registered user to **Admin**, run in the SQL Editor:
    ```sql
    UPDATE user_profiles SET role = 'admin' WHERE email = 'your-email@domain.com';

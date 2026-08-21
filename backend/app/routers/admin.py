@@ -1,4 +1,4 @@
-"""Admin Router for uploading, processing, and managing Economic Survey PDFs."""
+import time
 import logging
 from fastapi import APIRouter, Depends, UploadFile, File, Form, HTTPException, BackgroundTasks
 from app.services.auth_service import require_admin
@@ -45,11 +45,29 @@ def _process_and_index_survey(survey_id: int, pdf_bytes: bytes, year: str) -> No
                 "is_table": c.get("is_table", False),
             })
 
-        # Batch insert into survey_chunks in batches of 50
-        batch_size = 50
-        for i in range(0, len(db_rows), batch_size):
+        # Batch insert into survey_chunks in smaller batches of 20 with exponential retry
+        batch_size = 20
+        total_batches = (len(db_rows) + batch_size - 1) // batch_size
+        logger.info(f"Inserting {len(db_rows)} chunks in {total_batches} batches...")
+
+        for idx, i in enumerate(range(0, len(db_rows), batch_size), start=1):
             batch = db_rows[i : i + batch_size]
-            client.table("survey_chunks").insert(batch).execute()
+            max_retries = 3
+            for attempt in range(max_retries):
+                try:
+                    client.table("survey_chunks").insert(batch).execute()
+                    break
+                except Exception as insert_err:
+                    if attempt < max_retries - 1:
+                        wait_sec = (attempt + 1) * 2
+                        logger.warning(
+                            f"Batch {idx}/{total_batches} insert failed ({insert_err}). "
+                            f"Retrying in {wait_sec}s (attempt {attempt + 1}/{max_retries})..."
+                        )
+                        time.sleep(wait_sec)
+                    else:
+                        logger.error(f"Batch {idx}/{total_batches} insert permanently failed after {max_retries} attempts.")
+                        raise insert_err
 
         # Update survey status to ready
         max_page = max((c["page_number"] for c in chunks), default=1)
@@ -63,7 +81,10 @@ def _process_and_index_survey(survey_id: int, pdf_bytes: bytes, year: str) -> No
 
     except Exception as e:
         logger.error(f"Error processing survey id={survey_id}: {e}", exc_info=True)
-        client.table("surveys").update({"status": "error"}).eq("id", survey_id).execute()
+        try:
+            client.table("surveys").update({"status": "error"}).eq("id", survey_id).execute()
+        except Exception:
+            pass
 
 
 @router.post("/upload", response_model=SurveyOut)
