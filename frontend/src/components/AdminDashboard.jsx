@@ -76,7 +76,7 @@ export default function AdminDashboard() {
   const handleFileChange = (e) => {
     const selected = e.target.files[0];
     if (selected) {
-      if (!selected.name.toLowerCase().endswith(".pdf")) {
+      if (!selected.name.toLowerCase().endsWith(".pdf")) {
         setUploadError("Only PDF files are supported.");
         return;
       }

@@ -22,7 +22,7 @@ def upload_pdf_to_storage(
     try:
         client = get_supabase()
         clean_name = filename.replace(" ", "_")
-        storage_path = f"{year}/{uuid.uuid4()[:8]}-{clean_name}"
+        storage_path = f"{year}/{str(uuid.uuid4())[:8]}-{clean_name}"
 
         try:
             client.storage.from_(STORAGE_BUCKET).upload(
