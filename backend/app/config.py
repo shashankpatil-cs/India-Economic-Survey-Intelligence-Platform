@@ -5,7 +5,7 @@ class Settings(BaseSettings):
     supabase_url: str = ""
     supabase_service_key: str = ""
 
-    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    embedding_model: str = "BAAI/bge-m3"   # 1024-dim, free, offline
 
     # Generation backend: "local" (free, offline, flan-t5) or "claude" (better
     # quality, needs an Anthropic API key + network + usage cost).
@@ -15,9 +15,9 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     claude_model: str = "claude-sonnet-4-6"
 
-    top_k: int = 4
-    chunk_size: int = 800
-    chunk_overlap: int = 120
+    top_k: int = 3          # keep low to save Claude API tokens
+    chunk_size: int = 700
+    chunk_overlap: int = 100
 
     class Config:
         env_file = ".env"
