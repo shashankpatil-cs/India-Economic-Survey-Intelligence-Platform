@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../context/AuthContext";
 import { listSavedReports, deleteSavedReport } from "../api";
+import FormattedOutput from "./FormattedOutput";
 import {
   Bookmark,
   FileDown,
@@ -172,7 +173,9 @@ export default function SavedReports() {
                 </button>
               </div>
 
-              <div className="reader-content">{activeReport.content}</div>
+              <div className="reader-content">
+                <FormattedOutput content={activeReport.content} />
+              </div>
             </div>
           )}
         </div>

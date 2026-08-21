@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { sendChatMessage, saveReport } from "../api";
 import EconomicChart from "./EconomicChart";
+import FormattedOutput from "./FormattedOutput";
 import {
   Compass,
   Play,
@@ -258,7 +259,9 @@ export default function ResearchMode() {
           )}
 
           {/* Report Body */}
-          <div className="synthesis-body">{result.answer}</div>
+          <div className="synthesis-body">
+            <FormattedOutput content={result.answer} />
+          </div>
 
           {/* Citations Matrix */}
           {result.sources && result.sources.length > 0 && (

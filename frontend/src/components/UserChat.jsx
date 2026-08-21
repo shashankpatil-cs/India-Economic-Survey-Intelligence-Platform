@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { sendChatMessage, saveReport } from "../api";
 import EconomicChart from "./EconomicChart";
+import FormattedOutput from "./FormattedOutput";
 import {
   Send,
   Bot,
@@ -227,7 +228,13 @@ export default function UserChat({ activeSessionId, onSessionCreated }) {
                   </span>
                 </div>
 
-                <div className="bubble-text">{msg.content}</div>
+                {msg.role === "assistant" ? (
+                  <div className="bubble-text assistant-prose-bubble">
+                    <FormattedOutput content={msg.content} />
+                  </div>
+                ) : (
+                  <div className="bubble-text user-bubble">{msg.content}</div>
+                )}
 
                 {/* Recharts dynamic visualization */}
                 {msg.chart_data && (

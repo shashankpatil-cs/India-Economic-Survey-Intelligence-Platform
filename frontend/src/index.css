@@ -1390,3 +1390,283 @@ textarea:focus {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
+
+/* ============================================================
+   Enhanced Output Presentation & Markdown Typography
+   ============================================================ */
+
+.assistant-prose-bubble {
+  padding: 16px 20px !important;
+  background: linear-gradient(180deg, rgba(26, 38, 57, 0.95) 0%, rgba(17, 26, 44, 0.95) 100%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.15) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+  white-space: normal !important;
+}
+
+.formatted-output-container {
+  width: 100%;
+}
+
+.output-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.meta-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.meta-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.04);
+  padding: 3px 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.btn-copy-output {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-copy-output:hover {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #38bdf8;
+  transform: translateY(-1px);
+}
+
+.text-emerald {
+  color: #34d399 !important;
+}
+
+/* Markdown Prose Hierarchy */
+.markdown-prose {
+  color: var(--text-primary);
+  font-size: 0.93rem;
+  line-height: 1.72;
+}
+
+.markdown-prose .prose-h1 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #f8fafc;
+  margin: 18px 0 10px;
+  letter-spacing: -0.02em;
+}
+
+.markdown-prose .prose-h2-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 22px 0 10px;
+}
+
+.markdown-prose .h2-indicator {
+  width: 4px;
+  height: 20px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #38bdf8, #3b82f6);
+  flex-shrink: 0;
+}
+
+.markdown-prose .prose-h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #f1f5f9;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.markdown-prose .prose-h3 {
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: #93c5fd;
+  margin: 16px 0 8px;
+  letter-spacing: -0.01em;
+}
+
+.markdown-prose .prose-h4 {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  margin: 12px 0 6px;
+}
+
+.markdown-prose .prose-p {
+  font-size: 0.93rem;
+  line-height: 1.75;
+  color: #cbd5e1;
+  margin-bottom: 14px;
+}
+
+.markdown-prose .prose-strong {
+  font-weight: 700;
+  color: #ffffff;
+  background: rgba(56, 189, 248, 0.12);
+  padding: 1px 5px;
+  border-radius: 4px;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.markdown-prose .prose-em {
+  font-style: italic;
+  color: #94a3b8;
+}
+
+.markdown-prose .prose-ul,
+.markdown-prose .prose-ol {
+  padding-left: 22px;
+  margin-bottom: 16px;
+}
+
+.markdown-prose .prose-li {
+  margin-bottom: 8px;
+  line-height: 1.7;
+  color: #cbd5e1;
+}
+
+.markdown-prose .prose-ul > .prose-li::marker {
+  color: #38bdf8;
+}
+
+.markdown-prose .prose-ol > .prose-li::marker {
+  color: #60a5fa;
+  font-weight: 700;
+}
+
+.markdown-prose .prose-blockquote {
+  border-left: 3px solid #38bdf8;
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.08) 0%, rgba(15, 23, 42, 0.5) 100%);
+  padding: 12px 18px;
+  border-radius: 0 8px 8px 0;
+  margin: 16px 0;
+  font-style: italic;
+  color: #94a3b8;
+}
+
+/* Financial & Statistical Tables */
+.prose-table-container {
+  overflow-x: auto;
+  margin: 18px 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.85);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+.prose-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  text-align: left;
+}
+
+.prose-thead {
+  background: rgba(30, 41, 59, 0.95);
+  border-bottom: 2px solid rgba(56, 189, 248, 0.3);
+}
+
+.prose-th {
+  padding: 11px 16px;
+  font-weight: 700;
+  color: #f8fafc;
+  text-transform: uppercase;
+  font-size: 0.76rem;
+  letter-spacing: 0.05em;
+}
+
+.prose-td {
+  padding: 10px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+}
+
+.prose-table tr:last-child .prose-td {
+  border-bottom: none;
+}
+
+.prose-table tr:hover .prose-td {
+  background: rgba(56, 189, 248, 0.06);
+  color: #f8fafc;
+}
+
+/* Inline Citation Tags */
+.inline-citation-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(59, 130, 246, 0.16);
+  border: 1px solid rgba(96, 165, 250, 0.4);
+  color: #93c5fd;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  vertical-align: middle;
+  margin: 0 3px;
+  box-shadow: 0 0 10px rgba(59, 130, 246, 0.15);
+  transition: all 0.15s ease;
+}
+
+.inline-citation-tag:hover {
+  background: rgba(59, 130, 246, 0.28);
+  border-color: #60a5fa;
+  transform: translateY(-1px);
+}
+
+.prose-inline-code {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.85em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: #38bdf8;
+}
+
+/* Citations Card Polish */
+.citation-card {
+  padding: 12px 14px !important;
+  background: rgba(15, 23, 42, 0.6) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: var(--radius-md) !important;
+  transition: all 0.15s ease;
+}
+
+.citation-card:hover {
+  border-color: rgba(56, 189, 248, 0.3) !important;
+  background: rgba(15, 23, 42, 0.85) !important;
+}
+
+.citation-text {
+  font-size: 0.84rem !important;
+  line-height: 1.65 !important;
+  color: #94a3b8 !important;
+  border-left: 2px solid rgba(56, 189, 248, 0.4);
+  padding-left: 10px;
+  margin-top: 6px;
+}
+
